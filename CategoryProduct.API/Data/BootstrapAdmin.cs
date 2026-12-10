@@ -72,7 +72,7 @@ namespace CategoryProduct.API.Data
                     return BootstrapAdminOutcome.SkippedUserNameTaken;
                 }
 
-                var user = new User { UserName = name, Role = "Admin", PasswordHash = "" };
+                var user = new User { UserName = name, Role = "Admin", PasswordHash = "", CreatedAtUtc = DateTime.UtcNow };
                 user.PasswordHash = new PasswordHasher<User>().HashPassword(user, password!);
                 db.Users.Add(user);
 

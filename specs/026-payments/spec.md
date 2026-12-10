@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-22
 
-**Status**: Implemented (local verification green; CI verification open)
+**Status**: Implemented (CI verified, commit `4fc77a1`)
 
 **Input**: User description: "Add payments for orders with NO real payment provider and NO real keys. An `IPaymentGateway` abstraction with a deterministic `FakePaymentGateway` default (approves by default; a fake token such as `tok_decline` simulates a decline). Never accept or store card numbers. A `Payment` entity/table. A user pays a Pending order of their own with `POST api/orders/{id}/pay`; the amount is computed server-side from the order total. Double-pay is prevented (idempotency key + concurrency). Cancelling a paid order refunds it through the gateway. A receipt email goes through the 024 notification service. Admins see payment status in the orders list and details, users on their order page; the MVC order page has a Pay now button with a fake token selector."
 
@@ -212,4 +212,4 @@ When a payment succeeds and the user has an email address, a plain-text receipt 
 - No standalone refund or partial refund; refunding a Confirmed order is impossible because Confirmed orders cannot be cancelled.
 - Only the Fake provider exists; a real provider needs its own task (client-side tokenization, webhooks, secrets in environment only).
 - A refund failure blocks cancellation (safe) but needs the provider to recover; there is no manual override.
-- CI verification: open.
+- CI verification: done, see **CI verified** above.

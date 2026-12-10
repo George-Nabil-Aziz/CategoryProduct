@@ -61,6 +61,9 @@ namespace CategoryProduct.API.Tests
         protected virtual int RefreshReuseGraceSeconds => 0;
         protected virtual bool SeedAdmin => true;
 
+        /// <summary>Dashboard cache window; 0 (off) so no test sees a stale summary. DashboardCacheTests override it.</summary>
+        protected virtual int DashboardCacheSeconds => 0;
+
         /// <summary>Hook for a test factory to replace the payment gateway (default: the counting fake in <see cref="Gateway"/>).</summary>
         protected virtual void ConfigureGateway(IServiceCollection services) { }
 
@@ -73,6 +76,7 @@ namespace CategoryProduct.API.Tests
             builder.UseSetting("ConnectionStrings:DefaultConnection", "unused");
             builder.UseSetting("Jwt:RefreshReuseGraceSeconds", RefreshReuseGraceSeconds.ToString());
             builder.UseSetting("Inventory:LowStockThreshold", LowStockThreshold.ToString());
+            builder.UseSetting("Dashboard:CacheSeconds", DashboardCacheSeconds.ToString());
             builder.UseSetting("RateLimiting:LoginPermitLimit", LoginPermitLimit.ToString());
             builder.UseSetting("RateLimiting:RegisterPermitLimit", "1000");
             builder.UseSetting("RateLimiting:RefreshPermitLimit", RefreshPermitLimit.ToString());

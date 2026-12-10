@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-22
 
-**Status**: Implemented (CI verification pending, T038)
+**Status**: Implemented (CI verified, commit `744220b`)
 
 **Input**: User description: "Add email notifications. Users get an optional email address (register + a profile page). The API sends plain-text emails when an order is placed, when an order is Confirmed or Cancelled (including a user cancelling), and to all Admins when a stock movement takes a product below the low-stock threshold. No real SMTP credentials anywhere: an `IEmailSender` abstraction whose default implementation writes each email as a file to a pickup folder, plus an optional SMTP implementation configured only from config/environment. Sending must never block or fail a request. Keep the sender generic so a later password-reset feature (025) can reuse it."
 
@@ -206,9 +206,9 @@ The spec's Known Gaps carry the final facts (test counts, CI run, what stays ope
 ## Known Gaps
 - **CI verified**: the run for commit `744220b` passed all four jobs (`build-test`, `docker-build`, `sqlserver-tests`, `compose-smoke`) on 2026-11-22. The first run (`63a5203`) failed `sqlserver-tests`: two 023 neutralization tests read full `User` entities on an older schema (no `Email` column) and the new index test counted the migration-seeded `testuser`; both were test-only fixes, also verified locally on LocalDB (20/20).
 
-- **Implemented** (T001-T037 done locally; T038 open). Migration `20261122193648_AddUserEmail` (generated with `dotnet ef migrations add AddUserEmail --project CategoryProduct.API`; adds `Users.Email nvarchar(254) NULL` and filtered unique index `IX_Users_Email`; `Down` reverses both; no existing migration edited). `dotnet ef database update` was never run.
+- **Implemented** (T001-T038 done). Migration `20261122193648_AddUserEmail` (generated with `dotnet ef migrations add AddUserEmail --project CategoryProduct.API`; adds `Users.Email nvarchar(254) NULL` and filtered unique index `IX_Users_Email`; `Down` reverses both; no existing migration edited). `dotnet ef database update` was never run.
 - **Final local verification**: `dotnet build CategoryProduct.slnx` 0 errors (6 warnings, all pre-existing, none in touched files); `dotnet build CategoryProduct.API.SqlServerTests` 0 errors. `dotnet test CategoryProduct.slnx` green four runs in a row: 703 tests each (MVC 337, API 366), up from the 560 baseline (314 + 246); no failures in any run.
-- **CI verification is still open (T038)**: `build-test`, `docker-build`, `sqlserver-tests` and `compose-smoke` have not been observed on CI for this change; nothing is committed or pushed yet.
+- **CI verification (T038)**: done, see **CI verified** above.
 - **SQL Server index test (`UserEmailIndexSqlServerTests`)** was only compiled locally (no SQL Server available here); it runs on CI in `sqlserver-tests`.
 - **Compose could not be validated with `docker compose config`** (Docker is not installed here); the YAML was reviewed by eye. Deviation from the original contract: bool/int/provider/from settings use non-empty defaults (`false`, `Pickup`, `noreply@categoryproduct.local`, `587`, `true`) instead of empty passthroughs.
 - **Deviation (research R4)**: the generic configuration binder throws on an empty string for a bool or int, so `EmailOptions.Bind` reads the section by hand and treats empty or unparsable values as unset (test `EmptyStrings_ForBoolAndInt_BindAsDefaults`).

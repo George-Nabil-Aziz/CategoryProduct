@@ -86,6 +86,9 @@ builder.Services.AddSingleton<CategoryProduct.API.Services.IProductImageStorage,
 builder.Services.Configure<CategoryProduct.API.Services.InventoryOptions>(
     builder.Configuration.GetSection(CategoryProduct.API.Services.InventoryOptions.SectionName));
 builder.Services.AddScoped<CategoryProduct.API.Services.InventoryService>();
+builder.Services.Configure<CategoryProduct.API.Services.DashboardOptions>(
+    builder.Configuration.GetSection(CategoryProduct.API.Services.DashboardOptions.SectionName));
+builder.Services.AddMemoryCache();
 builder.Services.AddScoped<CategoryProduct.API.Services.TokenService>();
 builder.Services.AddScoped<CategoryProduct.API.Services.RefreshTokenCleanupService>();
 builder.Services.AddHostedService<CategoryProduct.API.Services.RefreshTokenCleanupWorker>();
@@ -105,6 +108,7 @@ switch (paymentOptions.Provider)
             $"Unknown Payments:Provider '{paymentOptions.Provider}'. Supported: {CategoryProduct.API.Services.PaymentOptions.FakeProvider}.");
 }
 builder.Services.AddScoped<CategoryProduct.API.Services.PaymentService>();
+builder.Services.AddScoped<CategoryProduct.API.Services.DashboardService>();
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;

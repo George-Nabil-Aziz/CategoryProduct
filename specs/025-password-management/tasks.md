@@ -134,7 +134,7 @@ description: "Task list for 025-password-management"
 - Foundation: T003, T004, T007, T008 in parallel; T005 after T003; T006 any time; T009 after T006; T010 any time after T003; T011 after T010; T012 after T003 and T005 (and after any further model change).
 - US1 (T013-T015) after T011; tests T013 before T014. US2 (T016-T018) after T010 and T014 (same file); US3 (T019-T022) after T018. US2/US3 tests can be written in parallel by a second agent but the controller edits are sequential.
 - US4 (T023-T029): tests T023-T025 in parallel; T026 before T027; T027 before T028; independent of the API tasks (scripted `FakeApi`), so it may run in parallel with Phases 3-5 except for the shared MVC `AccountController.cs` edits, which stay with one agent.
-- T030 before T031; T032 after T012. T033-T036 after all code; T037-T040 last; T041 is the only open item.
+- T030 before T031; T032 after T012. T033-T036 after all code; T037-T040 last; T041 done (CI green, `94aec7d`).
 
 ## Parallel example
 

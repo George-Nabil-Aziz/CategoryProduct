@@ -49,7 +49,10 @@ namespace CategoryProduct.API.Controllers
             if (email != null && await _context.Users.AnyAsync(u => u.Email == email))
                 return EmailInUse();
 
-            var user = new Models.User { UserName = userName, PasswordHash = "", Role = "User", Email = email };
+            var user = new Models.User
+            {
+                UserName = userName, PasswordHash = "", Role = "User", Email = email, CreatedAtUtc = DateTime.UtcNow
+            };
             user.PasswordHash = new PasswordHasher<Models.User>().HashPassword(user, request.Password);
             _context.Users.Add(user);
             try { await _context.SaveChangesAsync(); }

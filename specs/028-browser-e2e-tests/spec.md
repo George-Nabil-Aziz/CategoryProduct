@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-22
 
-**Status**: Draft
+**Status**: Implemented (CI verification pending, T035)
 
 **Input**: User description: "Add real-browser end-to-end tests that cover what the MVC tests cannot: JavaScript, client-side validation, real cookies, and the real API + MVC + SQL Server running together. A new project `CategoryProduct.E2ETests` (Microsoft.Playwright + xunit, pinned versions) that is NOT in `CategoryProduct.slnx` (same approach as `CategoryProduct.API.SqlServerTests`). It targets the running docker compose stack (base URL from `E2E_BASE_URL`), uses an Admin created through the 023 bootstrap admin variables, skips when `E2E_BASE_URL` is not set, captures screenshots and traces on failure as CI artifacts, and runs in GitHub Actions."
 
@@ -196,10 +196,15 @@ Build, three full test runs of the offline solution, E2E skip behavior verified 
 
 ## Known Gaps
 
-(To be completed in the final phase: whether any test needed an adjustment, the Playwright and action versions actually pinned, run times, deviations.)
+- **Implementation environment**: implemented without a .NET SDK, Docker or browser; nothing was compiled or run locally. The code was desk-reviewed against the real views, controllers and API rules (a separate review pass traced all 16 scenarios) and syntax-checked; the first build and run is the CI `e2e` job. T001, T007 and T031-T033 are left open with that note.
+- **Pinned versions**: `Microsoft.Playwright` 1.65.1 (newest stable at least two weeks old at implementation, published 2026-11-18); `Microsoft.NET.Test.Sdk` 17.14.1, `xunit` 2.9.3, `xunit.runner.visualstudio` 3.1.4 (same as the other test projects); `actions/upload-artifact@v4` (major tag, same style as the existing `@v4` actions).
+- **Tests**: 16 (`AuthTests` 5, `CatalogTests` 4, `OrderFlowTests` 5, `DashboardTests` 1, `ErrorPageTests` 1). The project is not in `CategoryProduct.slnx`.
+- **Adjusted after T002 (real markup wins over the contract text)**: the stock history page is `/Inventory/Product/{id}` (attribute route), not `/Inventory/History/{id}`; the pay button text is `Pay <total>`, so the test clicks the only button inside `#pay-now-form`; the empty-category message accepts either the implicit "The CategoryId field is required." or "Please select a category."; the list price is matched with `12[.,]50?`; Manage Orders uses the unfiltered list (newest first) because the `status=Pending` filter would hide the row after confirming; redirects after Create/Login/Logout land on `/`, so steps wait to leave the form URL and then search the list by the unique name; the error-page stack-trace checks use the visible text only.
+- **CI skip guard**: a workflow step checks that `E2E_BASE_URL` and the admin variables are set (instead of parsing the `dotnet test` summary); with them set, no test can be skipped.
+- The admin user name in CI is not masked (only passwords and keys are secrets). The `refresh` and `payments` rate limits are not raised; the suite stays under them (3 payments, each by a different user).
 
 - Email delivery (reset link, receipts) is not verified end-to-end (A6).
 - Chromium only; no Firefox/WebKit.
 - The compose images are built again in the `e2e` job (no layer cache shared with `docker-build`); acceptable at the current size, remedy: buildx with the GitHub cache.
 - No cleanup of test data on long-lived environments.
-- CI verification: open until the user pushes.
+- CI verification (T035): open until the user pushes; record the run here.

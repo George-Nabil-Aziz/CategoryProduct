@@ -1,0 +1,11 @@
+# E2E only: raises per-IP rate limits so one browser suite (all traffic comes from the MVC container's IP) does not hit 429.
+# Use: docker compose -f docker-compose.yml -f docker-compose.e2e.yml up -d --build
+services:
+  api:
+    environment:
+      RateLimiting__LoginPermitLimit: "1000"
+      RateLimiting__RegisterPermitLimit: "1000"
+      RateLimiting__ForgotPasswordPermitLimit: "1000"
+      RateLimiting__PasswordPermitLimit: "1000"
+      RateLimiting__LogoutPermitLimit: "1000"
+      RateLimiting__ProfilePermitLimit: "1000"

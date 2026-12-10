@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-22
 
-**Status**: Draft
+**Status**: Implemented (CI verification pending, T041)
 
 **Input**: User description: "Add a read-only admin dashboard. API `GET api/dashboard/summary?from=&to=` (Admin only; default last 30 days, bounded range, UTC dates) returning order counts by status, revenue (paid orders minus refunded, using the 026 payment status), average order value, new users, low-stock product count, top products by quantity sold and a gap-free daily series of orders and revenue. All aggregation is server-side in SQL-translatable queries, no N+1, short cache. An MVC Dashboard page (Admin only, nav link) with KPI cards, a simple chart, a top products table, a low-stock link to Inventory and a validated date range form."
 
@@ -197,11 +197,17 @@ Build, three full test runs, SQL Server tests on LocalDB, Known Gaps written; CI
 
 ## Known Gaps
 
-(To be completed in Phase 10: final test counts, whether the SQL Server tests ran on LocalDB or only CI, migration name, deviations, and the CI run for this feature, which stays open until the user pushes.)
+- **Implementation environment**: implemented in an environment without a .NET SDK, NuGet or SQL Server; nothing was compiled or run locally. The code was desk-reviewed (a separate review pass traced every test against the implementation) and syntax-checked; the first build and test run is CI. Tasks that require running something (T001, T013 build, T014, T023 run, T033, T037-T039) are left open with that note.
+- **New tests (not yet run)**: API 53 test methods in 8 classes (`DashboardOptionsTests`, `UserCreatedAtTests`, `DashboardSummaryTests`, `DashboardRangeTests`, `DashboardSeriesTests`, `DashboardTopProductsTests`, `DashboardAuthTests`, `DashboardCacheTests`), MVC 20 test methods in `DashboardTests`, SQL Server 3 in `DashboardSqlServerTests` (CI only).
+- **Migration `20261211003000_AddUserCreatedAt` was written by hand** (adds nullable `Users.CreatedAtUtc datetime2`), because `dotnet ef` could not run. This deviates from constitution principle II ("generated, never hand-edited"). The Designer is the `AddPayments` model plus the new column, and the snapshot was updated to match; the SQL Server `HasPendingModelChanges` checks in CI verify it. Regenerating it with `dotnet ef migrations remove` + `add` on a machine with the SDK is an option, not a requirement.
+- **Deviations from the plan**: query parameters are bound as `string?` and parsed with `DateOnly.TryParseExact("yyyy-MM-dd")`, so an empty `from=`, `to=` or `top=` returns 400 (key `from`/`to`/`top`) instead of meaning "default"; effective defaults are capped at the effective maximums; `CreatedAtUtc` uses `DateTime.UtcNow` (T010) rather than the injected `TimeProvider`; the cache seconds are set in tests through a virtual `ApiFactory.DashboardCacheSeconds` (0, overridden to 60 by `DashboardCacheTests`).
+- **MVC**: repeats the API limits (366 days, top 1..20) as constants for pre-validation, so changing the API `Dashboard` limits in configuration does not change the MVC checks; an API 404 for the summary shows "Could not load the dashboard." (not covered by the contract). Chart axis labels are HTML under each SVG (Razor reserves `<text>`); each chart has its own `<title>` tooltip per bar as in `contracts/dashboard-page.md`.
+- A demoted admin's existing access token keeps dashboard access until it expires (no new revocation logic, same as every other admin endpoint).
+- One uncached summary issues 6 SQL commands; the SQL Server test allows at most 8 and checks the count does not grow with more data.
 
 - No index supports date-range scans on `Orders` (A12).
 - Legacy users have no creation date and are never counted as new (A4).
 - Offline (Admin-confirmed, unpaid) orders add no revenue (A2).
 - Refunds are attributed to the order date (A5).
 - The per-process cache is not shared between API instances and has no stampede protection (A7).
-- CI verification: open.
+- CI verification (T041): open until the user pushes; record the run here.

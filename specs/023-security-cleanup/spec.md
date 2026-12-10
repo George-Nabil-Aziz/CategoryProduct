@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-22
 
-**Status**: Draft
+**Status**: Implemented (CI verified, commit `09a7c3b`)
 
 **Input**: User description: "Close two open Known Gaps: (A) the migrations `SeedTestUserForAuth` and `AddUserRole` leave a known-password `testuser` with the Admin role in every migrated database; make sure no deployed database keeps a usable known-password admin, without editing existing migrations, and add a safe way to create the first Admin. (B) The MVC Users and Products pages do not translate an API 429 into a message (Known Gap of `022-mvc-bugfixes`); show a friendly 'Too many requests. Try again in a minute.' message."
 
@@ -171,12 +171,12 @@ Older specs that list the seeded `testuser` or the missing 429 handling as open 
 ## Known Gaps
 - **CI verified**: the run for commit `09a7c3b` passed all four jobs (`build-test`, `docker-build`, `sqlserver-tests` including `SeededTestUserNeutralizationSqlServerTests`, `compose-smoke`) on 2026-11-22. Local: 560 tests (314 MVC, 246 API) green on 3 more full runs during review.
 
-- **Implemented locally; CI not yet run** (to be recorded after the user pushes, same style as 022; task T030 open).
+- **Implemented and CI verified** (see above; task T030 done).
 - **Final local facts**: `dotnet build CategoryProduct.slnx` and `dotnet build CategoryProduct.API.SqlServerTests` both finish with 0 errors. `dotnet test CategoryProduct.slnx` runs 560 tests, all passing on four consecutive full runs: 314 in `CategoryProduct.MVC.Tests` (302 before, 12 new) and 246 in `CategoryProduct.API.Tests` (212 before, 34 new: 30 `BootstrapAdminTests`, 4 `SeededTestUserMarkerTests`). Baseline before the change was 514 (302 MVC, 212 API).
 - **SQL Server neutralization test did NOT run locally**: no `SQLSERVER_TEST_CONNECTION` on this machine, so `SeededTestUserNeutralizationSqlServerTests` (4 tests) is only compiled here; it is verified by the CI job `sqlserver-tests`. The migration SQL itself is therefore untested against a real SQL Server until that run.
 - **Migration**: `20261122191115_NeutralizeSeededTestUser` generated with `dotnet ef migrations add`; the snapshot and the two original migrations are untouched; only the new file's `Up` has the `migrationBuilder.Sql` call, `Down` is a comment-only no-op. `dotnet ef database update` was not run.
 - **Older specs updated** (annotated "FIXED by `023-security-cleanup`", original text kept): `013` (first admin assumption), `016` (Assumptions risk and Known Gaps item), `020` (out-of-scope open item), `021` (compose smoke assumption note), `022` (Out of Scope and Known Gaps for `testuser` and for 429), `008` (quickstart and spec: short "superseded" notes).
-- **Deviation**: the work was done on `master` (no `023-security-cleanup` branch existed in this checkout) and nothing was committed.
+- **Deviation**: the work was done on `master` (no `023-security-cleanup` branch existed in this checkout) and committed directly to `master` as `09a7c3b`.
 - **Access tokens already issued** to `testuser` stay valid until expiry (default 60 minutes); there is no revocation list.
 - **Databases where an operator changed the `testuser` password** keep that account and its role, by design.
 - **No password-change or reset feature**: the bootstrap password is the only credential until one exists; choose a strong value.

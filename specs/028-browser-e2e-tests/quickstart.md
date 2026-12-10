@@ -50,7 +50,7 @@ dotnet test CategoryProduct.slnx            # unchanged: the E2E project is not 
 
 ## After a failure
 
-`test-results/` holds `<Class>.<Test>.png`, `.zip` (trace) and `.txt`. Open a trace:
+`test-results/` holds `<Class>.<Test>.png`, `.zip` (trace) and `.txt`. When `E2E_RESULTS_DIR` is not set, the folder is created under the test output folder (`CategoryProduct.E2ETests/bin/<Configuration>/net10.0/test-results/`); set `E2E_RESULTS_DIR` to an absolute path to choose it. Open a trace:
 
 ```powershell
 pwsh CategoryProduct.E2ETests/bin/Debug/net10.0/playwright.ps1 show-trace test-results/<Class>.<Test>.zip

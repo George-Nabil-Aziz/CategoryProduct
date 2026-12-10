@@ -1,0 +1,39 @@
+@model CategoryProduct.MVC.Models.DashboardChartModel
+@using System.Globalization
+
+@{
+	// Server-rendered bar chart (research R7): fixed 720x160 viewBox, bars scaled to the maximum, zero-safe.
+	// Numbers inside SVG attributes are always formatted with the invariant culture.
+	const double ChartWidth = 720;
+	const double ChartHeight = 160;
+	const double PlotHeight = 140;
+	var points = Model.Points;
+	var values = points.Select(p => Model.IsRevenue ? p.Revenue : p.Orders).ToList();
+	var max = values.Count > 0 ? values.Max() : 0m;
+	var slot = points.Count > 0 ? ChartWidth / points.Count : ChartWidth;
+	var barWidth = Math.Max(1d, slot * 0.8);
+	var maxLabel = Model.IsRevenue
+		? max.ToString("0.00", CultureInfo.InvariantCulture) + " " + Model.Currency
+		: max.ToString("0", CultureInfo.InvariantCulture) + " orders";
+}
+
+<svg role="img" aria-label="@Model.Label" viewBox="0 0 720 160" width="100%" height="160" class="border bg-light">
+	@for (var i = 0; i < points.Count; i++)
+	{
+		var value = values[i];
+		var height = max > 0m ? (double)(value / max) * PlotHeight : 0d;
+		var x = (i * slot).ToString("0.##", CultureInfo.InvariantCulture);
+		var y = (ChartHeight - height).ToString("0.##", CultureInfo.InvariantCulture);
+		var w = barWidth.ToString("0.##", CultureInfo.InvariantCulture);
+		var h = height.ToString("0.##", CultureInfo.InvariantCulture);
+		var title = Model.IsRevenue
+			? points[i].Date + ": " + points[i].Revenue.ToString("0.00", CultureInfo.InvariantCulture) + " " + Model.Currency
+			: points[i].Date + ": " + points[i].Orders.ToString(CultureInfo.InvariantCulture) + " orders";
+		<rect x="@x" y="@y" width="@w" height="@h" fill="#0d6efd"><title>@title</title></rect>
+	}
+</svg>
+<div class="d-flex justify-content-between small text-muted">
+	<span>@(points.Count > 0 ? points[0].Date : "")</span>
+	<span>Max: @maxLabel</span>
+	<span>@(points.Count > 0 ? points[points.Count - 1].Date : "")</span>
+</div>

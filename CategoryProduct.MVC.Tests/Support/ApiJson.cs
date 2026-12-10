@@ -110,4 +110,54 @@ public static class ApiJson
 
     /// <summary>409 problem body; the MVC surfaces <paramref name="detail"/>.</summary>
     public static object ConflictProblem(string detail) => new { title = "Conflict", status = 409, detail };
+
+    /// <summary>One entry of the dashboard <c>daily</c> series.</summary>
+    public static object DashboardDay(string date, int orders = 0, decimal revenue = 0m) => new { date, orders, revenue };
+
+    /// <summary>One entry of the dashboard <c>topProducts</c> list.</summary>
+    public static object DashboardProduct(int productId, string name, int quantitySold, decimal revenue) =>
+        new { productId, name, quantitySold, revenue };
+
+    /// <summary>
+    /// GET api/dashboard/summary body (contracts/dashboard-endpoints.md). Every field has a default; when
+    /// <paramref name="daily"/> is null a zero entry is generated for every day from <paramref name="from"/> to <paramref name="to"/>.
+    /// </summary>
+    public static object DashboardSummary(string from = "2026-11-01", string to = "2026-11-03", int? days = null,
+        DateTime? generatedAtUtc = null, string currency = "USD", int totalOrders = 0,
+        int pending = 0, int confirmed = 0, int cancelled = 0,
+        decimal revenue = 0m, int paidOrders = 0, decimal refundedTotal = 0m, decimal averageOrderValue = 0m,
+        int newUsers = 0, int lowStockCount = 0, int lowStockThreshold = 5,
+        IEnumerable<object>? topProducts = null, IEnumerable<object>? daily = null)
+    {
+        var dailyList = daily?.ToList() ?? DashboardZeroDays(from, to);
+        return new
+        {
+            from,
+            to,
+            days = days ?? dailyList.Count,
+            generatedAtUtc = generatedAtUtc ?? new DateTime(2026, 11, 30, 10, 15, 0, DateTimeKind.Utc),
+            currency,
+            totalOrders,
+            ordersByStatus = new { pending, confirmed, cancelled },
+            revenue,
+            paidOrders,
+            refundedTotal,
+            averageOrderValue,
+            newUsers,
+            lowStockCount,
+            lowStockThreshold,
+            topProducts = topProducts?.ToList() ?? new List<object>(),
+            daily = dailyList
+        };
+    }
+
+    private static List<object> DashboardZeroDays(string from, string to)
+    {
+        var list = new List<object>();
+        var start = DateOnly.ParseExact(from, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        var end = DateOnly.ParseExact(to, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        for (var d = start; d <= end; d = d.AddDays(1))
+            list.Add(DashboardDay(d.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)));
+        return list;
+    }
 }

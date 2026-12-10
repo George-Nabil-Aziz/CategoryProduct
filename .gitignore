@@ -380,3 +380,4 @@ logs/
 
 # Uploaded product images
 CategoryProduct.API/App_Data/
+test-results/

@@ -201,6 +201,17 @@ namespace CategoryProduct.MVC.Services
         public Task<ApiResult<OrderModel>> SetOrderStatusAsync(int id, string status) =>
             SendAsync<OrderModel>(HttpMethod.Put, $"api/orders/{id}/status", new UpdateOrderStatusRequest(status));
 
+        // ---------- Dashboard (Admin) ----------
+        public Task<ApiResult<DashboardSummaryModel>> GetDashboardSummaryAsync(string? from, string? to, int? top)
+        {
+            var query = new List<string>();
+            if (!string.IsNullOrWhiteSpace(from)) query.Add($"from={Uri.EscapeDataString(from.Trim())}");
+            if (!string.IsNullOrWhiteSpace(to)) query.Add($"to={Uri.EscapeDataString(to.Trim())}");
+            if (top.HasValue) query.Add($"top={top.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)}");
+            var url = query.Count == 0 ? "api/dashboard/summary" : "api/dashboard/summary?" + string.Join("&", query);
+            return GetAsync<DashboardSummaryModel>(url);
+        }
+
         // ---------- helpers ----------
         private async Task<ApiResult<T>> GetAsync<T>(string url)
         {

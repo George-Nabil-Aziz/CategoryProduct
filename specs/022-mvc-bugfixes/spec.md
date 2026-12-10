@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-22
 
-**Status**: Draft
+**Status**: Implemented (CI verified, commit `e759778`)
 
 **Input**: User description: "Fix the four MVC defects recorded as 'Open code defects' 1-4 in the Known Gaps of `specs/021-test-coverage/spec.md`: (1) no HomeController behind `UseExceptionHandler(\"/Home/Error\")`, (2) the Users pages do not handle an API 401, (3) `ProductsController.AddErrors` has no Conflict branch, (4) logout sends no bearer token. Each fix gets tests in `CategoryProduct.MVC.Tests`. No API, schema or dependency change."
 

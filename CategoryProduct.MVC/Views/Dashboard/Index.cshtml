@@ -1,0 +1,150 @@
+@model CategoryProduct.MVC.Models.DashboardPageModel
+@using System.Globalization
+
+@{
+	ViewData["Title"] = "Dashboard";
+	var summary = Model.Summary;
+	var fromValue = Model.Query.From ?? summary?.From;
+	var toValue = Model.Query.To ?? summary?.To;
+	var topValue = Model.Query.Top?.ToString(CultureInfo.InvariantCulture);
+}
+
+@functions {
+	private string FieldMessage(string key)
+	{
+		var errors = ViewData.ModelState[key]?.Errors;
+		if (errors == null || errors.Count == 0) return "";
+		return string.Join(" ", errors.Select(e => string.IsNullOrEmpty(e.ErrorMessage) ? "The value is not valid." : e.ErrorMessage));
+	}
+
+	private static string Money(decimal value) => value.ToString("0.00", CultureInfo.InvariantCulture);
+}
+
+<h1>Dashboard</h1>
+
+<form method="get" asp-controller="Dashboard" asp-action="Index" class="row g-2 mb-1 align-items-start">
+	<div class="col-auto">
+		<label for="dashboard-from" class="form-label">From</label>
+		<input type="date" id="dashboard-from" name="from" value="@fromValue" class="form-control" />
+		<span class="text-danger" data-valmsg-for="from">@FieldMessage("from")</span>
+	</div>
+	<div class="col-auto">
+		<label for="dashboard-to" class="form-label">To</label>
+		<input type="date" id="dashboard-to" name="to" value="@toValue" class="form-control" />
+		<span class="text-danger" data-valmsg-for="to">@FieldMessage("to")</span>
+	</div>
+	<div class="col-auto">
+		<label for="dashboard-top" class="form-label">Top products</label>
+		<input type="number" id="dashboard-top" name="top" min="1" max="20" value="@topValue" class="form-control" />
+		<span class="text-danger" data-valmsg-for="top">@FieldMessage("top")</span>
+	</div>
+	<div class="col-auto align-self-end">
+		<button type="submit" class="btn btn-primary">Show</button>
+		<a asp-controller="Dashboard" asp-action="Index" class="btn btn-link">Last 30 days</a>
+	</div>
+</form>
+<p class="text-muted small">Dates are UTC, inclusive, at most 366 days.</p>
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+@if (summary != null)
+{
+	<p id="dashboard-range" class="mb-3">Range: @summary.From to @summary.To (@summary.Days days, UTC)</p>
+
+	<div class="row g-3 mb-4">
+		<div class="col-md">
+			<div class="card h-100" id="kpi-orders">
+				<div class="card-body">
+					<h2 class="h6 card-title">Orders</h2>
+					<p class="h3 mb-1">@summary.TotalOrders</p>
+					<p class="small text-muted mb-0" id="orders-by-status">Pending: @summary.OrdersByStatus.Pending, Confirmed: @summary.OrdersByStatus.Confirmed, Cancelled: @summary.OrdersByStatus.Cancelled</p>
+				</div>
+			</div>
+		</div>
+		<div class="col-md">
+			<div class="card h-100" id="kpi-revenue">
+				<div class="card-body">
+					<h2 class="h6 card-title">Revenue</h2>
+					<p class="h3 mb-1">@Money(summary.Revenue) @summary.Currency</p>
+					<p class="small text-muted mb-0">@summary.PaidOrders paid orders, refunded @Money(summary.RefundedTotal) @summary.Currency</p>
+				</div>
+			</div>
+		</div>
+		<div class="col-md">
+			<div class="card h-100" id="kpi-aov">
+				<div class="card-body">
+					<h2 class="h6 card-title">Average order value</h2>
+					<p class="h3 mb-1">@Money(summary.AverageOrderValue) @summary.Currency</p>
+					<p class="small text-muted mb-0">Paid orders only</p>
+				</div>
+			</div>
+		</div>
+		<div class="col-md">
+			<div class="card h-100" id="kpi-new-users">
+				<div class="card-body">
+					<h2 class="h6 card-title">New users</h2>
+					<p class="h3 mb-1">@summary.NewUsers</p>
+					<p class="small text-muted mb-0">Registered in the range</p>
+				</div>
+			</div>
+		</div>
+		<div class="col-md">
+			<div class="card h-100" id="kpi-low-stock">
+				<div class="card-body">
+					<h2 class="h6 card-title">Low stock</h2>
+					<p class="h3 mb-1">@summary.LowStockCount</p>
+					<p class="small text-muted mb-0">Below @summary.LowStockThreshold units (current stock). <a asp-controller="Inventory" asp-action="Index">View inventory</a></p>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<h2 class="h4">Daily</h2>
+	@if (summary.TotalOrders == 0)
+	{
+		<p class="text-muted" id="no-orders">No orders in this range.</p>
+	}
+	<div class="row g-3 mb-3">
+		<div class="col-lg-6">
+			<h3 class="h6">Orders per day</h3>
+			@await Html.PartialAsync("_DailyBarChart", new DashboardChartModel("Orders per day", summary.Daily, false, summary.Currency))
+		</div>
+		<div class="col-lg-6">
+			<h3 class="h6">Revenue per day</h3>
+			@await Html.PartialAsync("_DailyBarChart", new DashboardChartModel("Revenue per day", summary.Daily, true, summary.Currency))
+		</div>
+	</div>
+
+	<details class="mb-4">
+		<summary>Daily data</summary>
+		<table class="table table-sm" id="daily-data">
+			<thead><tr><th>Date</th><th>Orders</th><th>Revenue</th></tr></thead>
+			<tbody>
+				@foreach (var day in summary.Daily)
+				{
+					<tr><td>@day.Date</td><td>@day.Orders</td><td>@Money(day.Revenue)</td></tr>
+				}
+			</tbody>
+		</table>
+	</details>
+
+	<h2 class="h4">Top products</h2>
+	@if (summary.TopProducts.Count == 0)
+	{
+		<p class="text-muted" id="no-sales">No sales in this range.</p>
+	}
+	else
+	{
+		<table class="table" id="top-products">
+			<thead><tr><th>Product</th><th>Quantity sold</th><th>Sales</th></tr></thead>
+			<tbody>
+				@foreach (var product in summary.TopProducts)
+				{
+					<tr><td>@product.Name</td><td>@product.QuantitySold</td><td>@Money(product.Revenue) @summary.Currency</td></tr>
+				}
+			</tbody>
+		</table>
+	}
+
+	<p class="text-muted small" id="dashboard-generated">Generated @summary.GeneratedAtUtc.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) UTC (cached for up to a minute).</p>
+}
