@@ -91,7 +91,8 @@ public sealed class OrderFlowTests : BrowserTestBase
         // Stock restored: the Admin stock history page of this product shows the original quantity.
         await admin.GotoAsync($"/Inventory/Product/{productId}");
         await Steps.ExpectOrRateLimitAsync(admin, () =>
-            Expect(admin.GetByText(new Regex($@"^Quantity:\s*{Stock}\b"))).ToBeVisibleAsync());
+            Expect(admin.Locator("p", new() { HasText = "Quantity:" }).Locator("strong").First)
+                .ToHaveTextAsync(Stock.ToString(System.Globalization.CultureInfo.InvariantCulture)));
     });
 
     [E2EFact]
