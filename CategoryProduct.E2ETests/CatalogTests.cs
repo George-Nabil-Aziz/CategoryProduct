@@ -27,7 +27,7 @@ public sealed class CatalogTests : BrowserTestBase
 
         var name = E2EData.Name("cat");
         await page.GetByLabel("Name", new() { Exact = true }).FillAsync(name);
-        await page.GetByRole(AriaRole.Button, new() { Name = "Create", Exact = true }).ClickAsync();
+        await Steps.SubmitAsync(page.GetByRole(AriaRole.Button, new() { Name = "Create", Exact = true }));
         await Steps.ExpectLeftAsync(page, "/Categories/Create");
         Assert.Equal(1, posts.Count);
 
@@ -55,7 +55,7 @@ public sealed class CatalogTests : BrowserTestBase
 
         var name = E2EData.Name("prod");
         await Steps.FillProductFormAsync(page, name, Steps.ProductPrice, 5, category);
-        await page.GetByRole(AriaRole.Button, new() { Name = "Create", Exact = true }).ClickAsync();
+        await Steps.SubmitAsync(page.GetByRole(AriaRole.Button, new() { Name = "Create", Exact = true }));
         await Steps.ExpectLeftAsync(page, "/Products/Create");
         Assert.Equal(1, posts.Count);
 

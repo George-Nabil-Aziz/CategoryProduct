@@ -38,7 +38,7 @@ public static class Steps
         await page.GetByLabel("User name", new() { Exact = true }).FillAsync(user);
         await page.GetByLabel("Password", new() { Exact = true }).FillAsync(password);
         await page.GetByLabel("Confirm password", new() { Exact = true }).FillAsync(confirmPassword);
-        await page.GetByRole(AriaRole.Button, new() { Name = "Register", Exact = true }).ClickAsync();
+        await SubmitAsync(page.GetByRole(AriaRole.Button, new() { Name = "Register", Exact = true }));
     }
 
     public static async Task LoginAsync(IPage page, string user, string password)
@@ -207,6 +207,14 @@ public static class Steps
     public static ILocator Badge(IPage page, string text) => page.GetByText(text, new() { Exact = true });
 
     // ---------- Helpers ----------
+
+    /// <summary>
+    /// Submits a form with its submit button by keyboard (focus + Enter) instead of a mouse click.
+    /// After a client-side validation failure, moving focus to the button re-validates the edited field
+    /// and removes its error message; the layout shifts and a mouse click can land beside the moved
+    /// button, so the form is never submitted. Enter on the focused button is not affected by the shift.
+    /// </summary>
+    public static Task SubmitAsync(ILocator submitButton) => submitButton.PressAsync("Enter");
 
     /// <summary>Waits until the browser navigated away from <paramref name="path"/> (a successful POST redirects).</summary>
     public static Task ExpectLeftAsync(IPage page, string path) =>
