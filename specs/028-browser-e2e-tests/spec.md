@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-22
 
-**Status**: Implemented (CI verification pending, T035)
+**Status**: Implemented (CI verified, commit `e8be7ee`)
 
 **Input**: User description: "Add real-browser end-to-end tests that cover what the MVC tests cannot: JavaScript, client-side validation, real cookies, and the real API + MVC + SQL Server running together. A new project `CategoryProduct.E2ETests` (Microsoft.Playwright + xunit, pinned versions) that is NOT in `CategoryProduct.slnx` (same approach as `CategoryProduct.API.SqlServerTests`). It targets the running docker compose stack (base URL from `E2E_BASE_URL`), uses an Admin created through the 023 bootstrap admin variables, skips when `E2E_BASE_URL` is not set, captures screenshots and traces on failure as CI artifacts, and runs in GitHub Actions."
 
@@ -207,4 +207,4 @@ Build, three full test runs of the offline solution, E2E skip behavior verified 
 - Chromium only; no Firefox/WebKit.
 - The compose images are built again in the `e2e` job (no layer cache shared with `docker-build`); acceptable at the current size, remedy: buildx with the GitHub cache.
 - No cleanup of test data on long-lived environments.
-- CI verification (T035): open until the user pushes; record the run here.
+- **CI verified (T035)**: run #24 for commit `e8be7ee` passed all five jobs (`build-test`, `docker-build`, `sqlserver-tests`, `compose-smoke`, `e2e`) on 2026-12-11. Two test fixes were needed after the first runs: (1) run #22: after a client-side validation failure, a mouse click on the submit button could miss it (moving focus re-validated the field, the error text disappeared and the button moved), so re-submits now use `Steps.SubmitAsync` (focus + Enter); (2) run #23: the restored stock is read from the `<strong>` inside the "Quantity:" paragraph of `/Inventory/Product/{id}` instead of a text regex. The one-time "prove the failure path" part of T035 was not done separately; runs #22 and #23 showed the failure path in practice (failed job, `e2e-failure-artifacts` uploaded).

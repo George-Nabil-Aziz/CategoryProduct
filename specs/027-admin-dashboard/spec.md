@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-22
 
-**Status**: Implemented (CI verification pending, T041)
+**Status**: Implemented (CI verified, commit `53d8501`)
 
 **Input**: User description: "Add a read-only admin dashboard. API `GET api/dashboard/summary?from=&to=` (Admin only; default last 30 days, bounded range, UTC dates) returning order counts by status, revenue (paid orders minus refunded, using the 026 payment status), average order value, new users, low-stock product count, top products by quantity sold and a gap-free daily series of orders and revenue. All aggregation is server-side in SQL-translatable queries, no N+1, short cache. An MVC Dashboard page (Admin only, nav link) with KPI cards, a simple chart, a top products table, a low-stock link to Inventory and a validated date range form."
 
@@ -210,4 +210,4 @@ Build, three full test runs, SQL Server tests on LocalDB, Known Gaps written; CI
 - Offline (Admin-confirmed, unpaid) orders add no revenue (A2).
 - Refunds are attributed to the order date (A5).
 - The per-process cache is not shared between API instances and has no stampede protection (A7).
-- CI verification (T041): open until the user pushes; record the run here.
+- **CI verified (T041)**: run #22 for commit `53d8501` passed `build-test`, `docker-build`, `sqlserver-tests` (including `DashboardSqlServerTests` and the `HasPendingModelChanges` checks of the hand-written migration) and `compose-smoke` on 2026-12-11, the first build of this code. The same run's `e2e` failure belonged to 028; run #24 (`e8be7ee`) is green on all five jobs.
